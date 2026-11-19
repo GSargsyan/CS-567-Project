@@ -1,0 +1,15 @@
+# Analysis (laptop)
+numpy==2.5.4
+scipy==1.18.1
+pandas==3.1.1
+matplotlib==3.11.2
+PyYAML==6.0.3
+sympy==1.14.0
+antlr4-python3-runtime==4.11.1   # sympy LaTeX parsing used by the MATH grader
+tqdm==4.70.1
+datasets==5.2.0                  # MATH-500 / MATH128 problem lists (Phase 2)
+huggingface_hub==2.4.0
+transformers==5.23.0             # tokenizer / chat template (Phase 2 prompts)
+Jinja2==3.1.6
+
+# Phase 2 generation (GPU instance only): vllm==0.34.0, torch 2.14 (cu132)

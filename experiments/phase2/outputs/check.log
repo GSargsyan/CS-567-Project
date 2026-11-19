@@ -1,0 +1,8 @@
+solutions: 489 problems, samples per problem {128: 489}
+  with a 'Final Answer: The final answer is' line: 90.6%
+  mean length: 761 chars
+  example ending: 'coordinates of the point are $\\boxed{\\left(3,\\frac{3\\pi}{2}\\right)}$.\nFinal Answer: The final answer is $\\left(3,\\frac{3\\pi}{2}\\right)$. I hope it is correct.\n\n'
+verifications: 31296 (problem, solution) pairs over 489 problems, 250368 verifications
+  with a readable Yes/No verdict: 78.5%   with p(yes)/p(no) recorded: 65.0%
+  mean length: 2157 chars
+  example ending: 'olar coordinates of the point $(0, 3)$ are $\\left(3, \\frac{3\\pi}{2}\\right),$ which is the correct answer.\n\n**Verification: Is the answer correct (Yes/No)? Yes**'

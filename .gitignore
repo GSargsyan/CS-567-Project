@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+external/
+experiments/phase2/outputs/*.jsonl
+!experiments/phase2/outputs/problems.jsonl
+*.pkl
+report/*.aux
+report/*.log
+report/*.out
+report/*.synctex.gz

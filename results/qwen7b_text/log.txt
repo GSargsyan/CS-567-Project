@@ -1,0 +1,57 @@
+Qwen-2.5-7B: score = text, SC pool = 256 solutions per problem
+Part A: reproducing Fig. 1b with the authors' protocol ...
+  SC best 66.0%, Best-of-N best 63.7%, crossover at C = None, compute to reach SC peak = Nonex
+Part B: SC vs Best-of-N vs weighted voting on identical draws ...
+  32/128
+  64/128
+  96/128
+  128/128
+  bootstrapping ...
+
+=== Part B results ===
+SC-256 at S=256: 65.6%   best BoN: 63.5%   best weighted: 66.7%
+crossover budget (point est.): BoN None, weighted 96.0
+crossover bootstrap: {'bon': {'never_frac': 0.7985, 'median': 1040.0, 'ci95': [132.0, 16640.0]}, 'wsc': {'never_frac': 0.107, 'median': 96.0, 'ci95': [24.0, 8448.0]}}
+compute to reach SC-256 peak (ratio): {'bon': None, 'wsc': 0.625}
+
+weighted - BoN at the same (S, V), percentage points:
+        V=1      V=2      V=4      V=8      V=16     V=32     
+S=1       +0.0    +0.0    +0.0    +0.0    +0.0    +0.0  
+S=2       +0.4    +0.0    -0.2    +0.0    -0.1    +0.1  
+S=4       +1.7    +2.3    +2.0    +1.8    +1.3    +1.0  
+S=8       +4.3    +3.8    +3.4    +2.6    +1.7    +1.3  
+S=16      +5.2    +5.1    +4.6    +3.8    +2.7    +2.3  
+S=32      +6.1    +5.8    +5.1    +4.2    +3.6    +2.9  
+S=64      +7.1    +6.5    +5.7    +5.1    +3.7    +3.0  
+S=128     +7.2    +6.9    +6.1    +5.0    +4.3    +3.0  
+S=256     +6.9    +6.6    +5.7    +4.8    +4.1    +3.1  
+
+at fixed budgets (best config with cost <= C):
+  C=    3: SC 59.7  BoN 56.3  weighted 56.3
+  C=    5: SC 61.9  BoN 56.3  weighted 56.3
+  C=    6: SC 62.4  BoN 58.1  weighted 58.5
+  C=    9: SC 63.3  BoN 58.1  weighted 58.5
+  C=   10: SC 63.5  BoN 58.7  weighted 58.7
+  C=   12: SC 63.8  BoN 59.5  weighted 61.2
+  C=   17: SC 64.3  BoN 59.5  weighted 61.2
+  C=   18: SC 64.4  BoN 59.5  weighted 61.2
+  C=   20: SC 64.4  BoN 59.6  weighted 62.0
+  C=   24: SC 64.5  BoN 59.6  weighted 63.4
+  C=   33: SC 64.7  BoN 59.6  weighted 63.4
+  C=   34: SC 64.8  BoN 59.6  weighted 63.4
+  C=   36: SC 64.8  BoN 60.3  weighted 63.4
+  C=   40: SC 64.9  BoN 60.3  weighted 63.8
+  C=   48: SC 65.1  BoN 60.3  weighted 64.8
+  C=   65: SC 65.3  BoN 60.3  weighted 64.8
+  C=   66: SC 65.3  BoN 60.3  weighted 64.8
+  C=   68: SC 65.3  BoN 60.7  weighted 64.8
+  C=   72: SC 65.3  BoN 60.7  weighted 64.8
+  C=   80: SC 65.4  BoN 60.7  weighted 65.1
+  C=   96: SC 65.5  BoN 60.7  weighted 65.5
+  C=  130: SC 65.6  BoN 60.7  weighted 65.5
+  C=  132: SC 65.6  BoN 61.6  weighted 65.5
+  C=  136: SC 65.6  BoN 61.6  weighted 65.5
+  C=  144: SC 65.6  BoN 61.6  weighted 65.5
+  C=  160: SC 65.6  BoN 61.6  weighted 65.7
+  C=  192: SC 65.6  BoN 61.6  weighted 66.5
+exit 0
