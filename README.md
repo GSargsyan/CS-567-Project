@@ -19,6 +19,7 @@ rule: same solutions, same verifications, answer chosen by weighted voting (sum 
 | `src/load_phase2.py` | parses our Phase 2 generations into `data/processed/phase2_math489.pkl` |
 | `src/analyze.py` | Part A: reproduction of the paper's figure; Part B: SC vs Best-of-N vs weighted voting on identical draws |
 | `src/seed_check.sh`, `src/summarize_seeds.py` | robustness of Part B to the Monte Carlo seed (seeds 0-4) |
+| `tests/verify_analyze.py` | checks the three selection rules against exact enumeration on small synthetic problems |
 | `experiments/phase2/` | fresh generation on 489 MATH-500 problems with vLLM (runbook: `PHASE2_RUNBOOK.md`) |
 | `results/` | figures, `summary.json` per setting, `RESULTS.md` (all numbers) |
 
@@ -65,6 +66,11 @@ python src/analyze.py --model phase2
 ```
 
 **Seed robustness.** `bash src/seed_check.sh` then `python src/summarize_seeds.py`.
+
+**Check of the analysis code (no data, no GPU, ~2 min).** `python tests/verify_analyze.py` compares SC,
+Best-of-N and weighted voting in `src/analyze.py` with exact enumeration on small synthetic problems. Give it
+the path to the authors' `llmonk/evaluate/eval_utils.py` (or keep their repo under `external/`) to also compare
+our verdict parsing with theirs.
 
 ## Seeds
 
