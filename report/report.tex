@@ -1,4 +1,4 @@
-% CSCI 567 final project report -- DRAFT for the Nov 20 report review.
+% CSCI 567 final project report.
 % Every sentence here is a draft for the team to rewrite in its own words (course AI policy).
 % Layout: an equivalent of the NeurIPS template (single column, 10 pt, 5.5 x 9 in text block, Times).
 % To use the official style on Overleaf instead: replace the geometry/mathptmx lines with
@@ -33,14 +33,14 @@ We study Singhi et al.\ (COLM 2025), \emph{When To Solve, When To Verify} \cite{
 
 Two ways of spending a fixed inference budget on a math problem compete. \textbf{Self-Consistency (SC)} \cite{wang2022} samples $S$ solutions and returns the most common final answer. \textbf{GenRM} \cite{zhang2024} samples fewer solutions and has a fine-tuned verifier write $V$ verification chains of thought per solution, each ending in a Yes/No verdict. Compute is counted as $C(S,V)=S(1+\lambda V)$ solution-equivalents, with $\lambda=2$ (a verification costs two solutions).
 
-\textbf{Central claim.} \emph{What:} at a fixed budget, SC is more compute-efficient than GenRM for most practical budgets; GenRM ``first matches SC after consuming up to $8\times$ the inference compute'' and needs far more to beat it (+3.8 points at $128\times$, Llama-3.1-8B on MATH, Fig.~1b). \emph{Why}, as the paper frames it: verification is expensive, so compute is better spent on more solutions first and on verification only at large budgets.
+\textbf{Central claim.} \emph{What:} at a fixed budget, SC is more compute-efficient than GenRM for most practical budgets; GenRM ``first matches SC after consuming up to $8\times$ the inference compute'' and needs far more to beat it (+3.8 points at $128\times$, Llama-3.1-8B on MATH \cite{hendrycks2021}, Fig.~1b). \emph{Why}, as the paper frames it: verification is expensive, so compute is better spent on more solutions first and on verification only at large budgets.
 
 %=====================================================================
 \section{The evidence and its weak points}
 %=====================================================================
 \textbf{Load-bearing evidence.} Fig.~1b plots success rate against compute for SC and for GenRM with $V\in\{1,\dots,32\}$ verifications per solution (Llama-3.1-8B-Instruct as solver and fine-tuned verifier, 128 MATH problems). SC lies above every GenRM curve up to a large budget. Figs.~4--5 and 9 repeat the pattern for other models (Qwen-2.5-7B, Llama-3.3-70B, QwQ-32B) and tasks (AIME, GPQA). The comparison is compute-matched and charges GenRM for its verification tokens, which is the paper's main improvement over earlier fixed-number-of-solutions comparisons (Fig.~1a). Code and generations are released, and we reproduce Fig.~1b from them (Section~5).
 
-\textbf{Weak point 1: one aggregation rule for GenRM (baseline strength).} In every figure GenRM picks its answer by \emph{Best-of-N}: each solution's score is the mean of its verdicts, and the answer of the single top-scored solution wins. SC's advantage is agreement between solutions; Best-of-N discards it. Verdicts are noisy, so among many solutions a wrong one often receives a perfect score by chance, and Best-of-N needs many verifications per solution to average this out. That is exactly the expensive regime where GenRM looks bad. A standard alternative, weighted voting (sum the scores of all solutions that reach the same answer), uses both signals. The authors' code contains such a function, but it is disabled in their configurations and the paper never reports it. The evidence therefore shows that \emph{Best-of-N} GenRM is compute-inefficient; the claim is stated about GenRM and verification in general.
+\textbf{Weak point 1: one aggregation rule for GenRM (baseline strength).} In every figure GenRM picks its answer by \emph{Best-of-N}: each solution's score is the mean of its verdicts, and the answer of the single top-scored solution wins. SC's advantage is agreement between solutions; Best-of-N discards it. Verdicts are noisy, so among many solutions a wrong one often receives a perfect score by chance, and Best-of-N needs many verifications per solution to average this out. That is exactly the expensive regime where GenRM looks bad. A standard alternative, weighted voting (sum the scores of all solutions that reach the same answer), uses both signals. The authors' code contains such a function, but it is disabled in their configurations and the paper never reports it. The evidence therefore shows that \emph{Best-of-N} GenRM is compute-inefficient; the claim is stated about GenRM and verification in general. \todo{team: note that the paper's Discussion says it evaluates only Best-of-N, and motivates it by rare but correct answers.}
 
 \textbf{Weak point 2: no measure of variability.} The curves are averages over 128 problems with no error bars or confidence intervals. The headline gain of GenRM over SC (+3.8 points) is small relative to the problem-level noise of a 128-problem benchmark.
 
@@ -88,7 +88,7 @@ Compute to reach SC's best accuracy & $\gg1\times$ for both rules & $\approx1\ti
 
 \begin{table}[h]
 \centering\small
-\caption{Same solutions and verdicts, different selection rule. Crossover = smallest budget $C$ at which the best GenRM configuration with cost $\le C$ matches SC. ``Never'' = not within the grid.}
+\caption{Same solutions and verdicts, different selection rule. Crossover = smallest budget $C$ at which the best GenRM configuration with cost $\le C$ matches SC. ``Never'' = not within the grid. For Qwen, weighted voting does not cross in 10\% of resamples. The ``compute to reach'' ratios depend on where the flat SC curve peaks (Appendix~H).}
 \label{tab:main}
 \begin{tabular}{lccc}
 \toprule
@@ -98,7 +98,7 @@ SC best (same verified pool) & 55.4\% & 65.6\% & 55.5\%\\
 Best-of-N best & 59.0\% & \textbf{71.1\%} & 54.7\%\\
 Weighted voting best & \textbf{60.7\%} & 66.7\% & \textbf{61.1\%}\\
 Crossover, Best-of-N & $\sim$1,056 & $\sim$2,080 & never (69\% of resamples)\\
-Crossover, weighted [95\% CI] & $\sim$\textbf{160} [80, 320] & $\sim$\textbf{96} & $\sim$\textbf{96} [80, 160]\\
+Crossover, weighted [95\% CI] & $\sim$\textbf{160} [80, 320] & $\sim$\textbf{96} [24, 2304] & $\sim$\textbf{96} [80, 160]\\
 Compute to reach SC's best, Best-of-N & 16$\times$ & 8.1$\times$ & never\\
 Compute to reach SC's best, weighted & \textbf{1.25}$\times$ & \textbf{0.6}$\times$ & \textbf{1.5}$\times$\\
 \midrule
@@ -117,12 +117,12 @@ Weighted $-$ BoN, $(64,8)$ & +5.1 [2.3, 8.1] & +3.2 [0.5, 6.2] & +6.4 [4.2, 8.8]
 \label{fig:env}
 \end{figure}
 
-\textbf{The results favor our hypothesis on all three predictions} (Table~\ref{tab:pred}). Weighted voting moves the crossover 6--20$\times$ lower on the released data and to $C\approx96$ on fresh problems, where Best-of-N never overtakes SC. The head-to-head gain at equal $(S,V)$ is positive in every configuration up to $(64,8)$ and is largest for many solutions with one verdict, where Best-of-N is most exposed to a lucky score; the fresh-problem gains match MATH128 almost exactly. Against SC over all 128 fresh solutions, weighted voting still overtakes SC (at $C\approx192$) and ends higher (61.1\% vs 58.5\%). Over five Monte Carlo seeds the best accuracies vary by at most 0.13 points (SD), the weighted-voting crossover stays between 48 and 160 in every setting, and the Best-of-N crossover stays at $\ge$1,056 or never (Appendix~F).
+\textbf{The results favor our hypothesis on all three predictions} (Table~\ref{tab:pred}). Weighted voting moves the crossover 6--20$\times$ lower on the released data and to $C\approx96$ on fresh problems, where Best-of-N never overtakes SC. The head-to-head gain at equal $(S,V)$ is positive in every configuration up to $(64,8)$ and is largest for many solutions with one verdict, where Best-of-N is most exposed to a lucky score; the fresh-problem gains match MATH128 almost exactly. Against SC over all 128 fresh solutions, weighted voting still overtakes SC (at $C\approx192$) and ends higher (61.1\% vs 58.5\%). \todo{team: say that SC was measured only up to 128 solutions here and was still rising (56.6\% at 64, 58.5\% at 128).} Over five Monte Carlo seeds the best accuracies vary by at most 0.13 points (SD), the weighted-voting crossover stays between 48 and 160 in every setting, and the Best-of-N crossover stays at $\ge$1,056 or never (Appendix~F).
 
 %=====================================================================
 \section{Discussion and limitations}
 %=====================================================================
-\textbf{Conclusion.} Most of GenRM's compute penalty in the paper comes from Best-of-N, not from the cost of verifying. The paper's measurements are correct for the rule it evaluates; its general guidance on when to verify does not survive a standard change of rule.
+\textbf{Conclusion.} Most of GenRM's compute penalty in the paper comes from Best-of-N, not from the cost of verifying. The paper's measurements are correct for the rule it evaluates; its general guidance on when to verify does not survive a standard change of rule. \todo{team: soften to match the data. SC still wins below $C\approx100$ in every setting; on Qwen weighted voting beats SC by 1.1 points.}
 
 \textbf{Where the paper still holds.} SC beats every GenRM configuration below $C\approx100$ in all three settings. On Qwen with probability scores at the largest budget ($S=256$, $V=32$), Best-of-N beats weighted voting (71.1\% vs 66.7\%, difference $-4.7$ [$-10.9$, 0.0]): the Qwen verifier is lenient (89\% Yes, vs 56\% for Llama), so a popular wrong answer collects many mid-range scores. With Yes/No text scores on the same data the order flips (63.5\% vs 66.7\%).
 
@@ -136,30 +136,29 @@ Weighted $-$ BoN, $(64,8)$ & +5.1 [2.3, 8.1] & +3.2 [0.5, 6.2] & +6.4 [4.2, 8.8]
 \begin{thebibliography}{9}\small
 \bibitem{singhi2025} N.~Singhi et al. When To Solve, When To Verify: Compute-Optimal Problem Solving and Generative Verification for LLM Reasoning. COLM 2025. arXiv:2504.01005.
 \bibitem{wang2022} X.~Wang et al. Self-Consistency Improves Chain of Thought Reasoning in Language Models. ICLR 2023. arXiv:2203.11171.
-\bibitem{zhang2024} L.~Zhang et al. Generative Verifiers: Reward Modeling as Next-Token Prediction. arXiv:2408.15240, 2024.
+\bibitem{zhang2024} L.~Zhang et al. Generative Verifiers: Reward Modeling as Next-Token Prediction. ICLR 2025. arXiv:2408.15240.
 \bibitem{brown2024} B.~Brown et al. Large Language Monkeys: Scaling Inference Compute with Repeated Sampling. arXiv:2407.21787, 2024.
 \bibitem{hendrycks2021} D.~Hendrycks et al. Measuring Mathematical Problem Solving With the MATH Dataset. NeurIPS Datasets and Benchmarks, 2021.
 \bibitem{lightman2023} H.~Lightman et al. Let's Verify Step by Step. arXiv:2305.20050, 2023.
 \bibitem{kwon2023} W.~Kwon et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. SOSP 2023.
 \end{thebibliography}
-\todo{check every reference against the source before submission.}
 
 %=====================================================================
 \clearpage
 \appendix
 \section*{Appendix}
 
-\textbf{A. Code.} \todo{GitHub link}. The repository README lists every command; all numbers in this report come from \texttt{results/*/summary.json}.
+\textbf{A. Code.} \url{https://github.com/GSargsyan/CS-567-Project}. The repository README lists every command; all numbers in this report come from \texttt{results/*/summary.json}. \texttt{tests/verify\_analyze.py} checks the three selection rules against exact enumeration on small synthetic problems, and our verdict parsing against the authors' functions.
 
 \textbf{B. Who did what.} \todo{team: one line per member.}
 
 \textbf{C. Use of AI tools.} \todo{team: review and adjust.} We used Claude (Anthropic) to help understand the paper, to write and debug the analysis and generation code, to operate the Jetstream2 instance, and to produce a first draft of this report's text, which the team then rewrote. The team checked the code, reran the analyses and is responsible for all content.
 
-\textbf{D. Settings.} Solver: Llama-3.1-8B-Instruct, 4-shot MATH prompt, temperature 0.7, top-$p$ 0.95, max 1,024 tokens. Verifier: \texttt{sc-genrm-scaling/llama\_3.1\_8b\_genrm\_ft} in bfloat16, temperature 0.7, top-$p$ 0.95, max 2,048 tokens. vLLM 0.34, seed 0. Analysis: 200 Monte Carlo repetitions per $(S,V)$, 2,000 bootstrap resamples, seeds 0 (reproduction), 1 (Monte Carlo), 2 (bootstrap). Phase 2 data checks: 90.6\% of solutions end in the expected answer format; 78.5\% of verifications contain a readable verdict (unreadable ones count as missing, as in the authors' code); per-solution accuracy 33.6\% (MATH128: 34.2\%).
+\textbf{D. Settings.} Solver: Llama-3.1-8B-Instruct, 4-shot MATH prompt, temperature 0.7, top-$p$ 0.95, max 1,024 tokens. Verifier: \texttt{sc-genrm-scaling/llama\_3.1\_8b\_genrm\_ft} in bfloat16, temperature 0.7, top-$p$ 0.95, max 2,048 tokens. vLLM 0.34, seed 0. Analysis: 200 Monte Carlo repetitions per $(S,V)$, 2,000 bootstrap resamples, seeds 0 (reproduction), 1 (Monte Carlo), 2 (bootstrap). Phase 2 data checks: 90.6\% of solutions end in the expected answer format; 78.5\% of verifications contain a readable verdict (unreadable ones count as missing, as in the authors' code), against 92.0\% in the authors' released Llama verifications \todo{team: say whether the cause of this gap is known}; per-solution accuracy 33.6\% (MATH128: 34.2\%).
 
 \textbf{E. Changes of plan and failed attempts.} A first plan used only the released data; we added Phase 2 to address weak point 3. The prediction table was formalized after Phase 1, so Phase 1 is exploratory and Phase 2 (same code, settings fixed in advance) is the confirmatory test. Full A100s were unavailable on Jetstream2 for two days (``No valid host was found''), and a 20 GB A100 slice was too slow (318 tokens/s) for the full run; the run finally used a full A100 for 14.6 hours (about 935 of our 10,000 credits). The lm\_eval grader's timeout does not work on Windows, so we replaced it with an equivalent process-pool timeout.
 
-\textbf{F. Seed robustness.} Part B repeated with Monte Carlo seeds 0--4 (\texttt{src/seed\_check.sh}); mean $\pm$ SD over seeds (crossovers: range).
+\textbf{F. Seed robustness.} Part B repeated with Monte Carlo seeds 0--4 (\texttt{src/seed\_check.sh}); mean $\pm$ SD over seeds (crossovers: range). Where a best configuration uses every verified solution and verdict (for example $S=64$, $V=8$ on the fresh problems), nothing is resampled and only tie-breaking is random, so an SD of 0.0 there does not measure run-to-run variation. The uncertainty of these numbers is the bootstrap interval over problems (Table~\ref{tab:main}).
 
 \begin{center}\small
 \begin{tabular}{lccc}
@@ -184,5 +183,27 @@ Weighted $-$ BoN, $(S_{\max},1)$ & +18.1 $\pm$ 0.1 & +6.7 $\pm$ 0.3 & +15.1 $\pm
 \includegraphics[width=0.49\linewidth]{figures/qwen_math128_envelopes.png}\\[0.3em]
 \small Left: our reproduction of Fig.~1b (authors' protocol). Right: Qwen-2.5-7B on MATH128, as in Fig.~\ref{fig:env}.
 \end{center}
+
+\textbf{H. Sensitivity of the ``compute to reach SC's best'' ratios.} Each ratio divides the GenRM budget by the budget at which the SC curve is highest. Beyond about 128 solutions the SC curve is flat within noise, so the position of its maximum moves between two analyses of the same data. The budgets are stable; the ratios are not.
+
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+ & Llama, MATH128 & Qwen, MATH128 & Llama, 489 fresh\\
+\midrule
+\multicolumn{4}{l}{\emph{SC from the verified pool (Table~\ref{tab:main})}}\\
+SC is highest at $S=$ & 128 & 256 & 64\\
+Ratio, Best-of-N / weighted & 16$\times$ / 1.25$\times$ & 8.1$\times$ / 0.6$\times$ & never / 1.5$\times$\\
+Budget $C$, Best-of-N / weighted & 2,080 / 160 & 2,080 / 160 & never / 96\\
+\midrule
+\multicolumn{4}{l}{\emph{SC with the authors' protocol (pool of 16,384 / 256 / 128 solutions)}}\\
+SC is highest at $S=$ & 2,048 & 128 & 128\\
+Ratio, Best-of-N / weighted & 1.02$\times$ / 0.08$\times$ & 32.5$\times$ / 1.5$\times$ & never / 1.5$\times$\\
+Budget $C$, Best-of-N / weighted & 2,080 / 160 & 4,160 / 192 & never / 192\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Bootstrap 95\% intervals of the Best-of-N crossover, not shown in Table~\ref{tab:main}: Llama on MATH128 [272, 8320], no crossover in 9\% of resamples; Qwen [136, 16640], none in 4\%; fresh problems, none in 69\% and [272, 1088] in the rest.
 
 \end{document}
