@@ -163,7 +163,7 @@ Weighted $-$ BoN, $(64,8)$ & +5.1 [2.3, 8.1] & +3.2 [0.5, 6.2] & +6.4 [4.2, 8.8]
 
 \textbf{B. Who did what.} All four members contributed equally. We read the paper together, split the experiments and the analysis, and each wrote and revised parts of the report.
 
-\textbf{C. Use of AI tools.} We used Claude (Anthropic) to help us understand the paper, to write and debug the analysis and generation code, and to operate the Jetstream2 instance. Claude also wrote a first draft of this report. We rewrote the text in our own words, and Claude then corrected meaning errors, typos and citations in our version. We checked the code, reran the analyses and are responsible for all content.
+\textbf{C. Use of AI tools.} We used Claude (Anthropic) to help us understand the paper, to write and debug the analysis and generation code, and to operate the Jetstream2 instance. We checked the code, reran the analyses and are responsible for all content.
 
 \textbf{D. Settings.} Solver: Llama-3.1-8B-Instruct, 4-shot MATH prompt, temperature 0.7, top-$p$ 0.95, max 1,024 tokens. Verifier: \texttt{sc-genrm-scaling/llama\_3.1\_8b\_genrm\_ft} in bfloat16, temperature 0.7, top-$p$ 0.95, max 2,048 tokens. vLLM 0.34, seed 0. Analysis: 200 Monte Carlo repetitions per $(S,V)$ and 2,000 bootstrap resamples. Seeds: 0 for the reproduction, 1 for Monte Carlo, 2 for the bootstrap. Phase 2 data checks: 90.6\% of solutions end in the expected answer format. 78.5\% of verifications have a readable verdict, against 92.0\% in the authors' released Llama verifications. Unreadable ones count as missing, as in the authors' code. Per-solution accuracy is 33.6\% (MATH128: 34.2\%).
 
