@@ -37,7 +37,7 @@ With this fixed budget in mind, in practice, SC is more compute-efficient than G
 %=====================================================================
 \section{The evidence and its weak points}
 %=====================================================================
-\textbf{Load-bearing evidence.} Fig.~1b shows the success rate depending on the compute (SC vs GenRM), with $V\in\{1,\dots,32\}$ verifications per solution (Llama-3.1-8B-Instruct is both the solver and the fine-tuned verifier, on 128 MATH problems). Up until the big budgets, SC remains over the GenRM's curve. Figs.~4, 5 and 9 repeat this pattern for different models (Qwen-2.5-7B, Llama-3.3-70B, QwQ-32B) and tasks (AIME, GPQA). The comparison is compute-matched and it collects from GenRM the cost of its verification tokens. This is the article's main progress against the previous fixed-number-of-solutions comparisons (Fig.~1a). The generations and the code are publicized, so we recreate Fig.~1b from them (Section~5). However, this does not mean that it is not prone to weakness.
+Figure~1b shows the success rate depending on the compute (SC vs GenRM), with $V\in\{1,\dots,32\}$ verifications per solution (Llama-3.1-8B-Instruct is both the solver and the fine-tuned verifier, on 128 MATH problems). Up until the big budgets, SC remains over the GenRM's curve. Figs.~4, 5 and 9 repeat this pattern for different models (Qwen-2.5-7B, Llama-3.3-70B, QwQ-32B) and tasks (AIME, GPQA). The comparison is compute-matched and it collects from GenRM the cost of its verification tokens. This is the article's main progress against the previous fixed-number-of-solutions comparisons (Fig.~1a). The generations and the code are publicized, so we recreate Fig.~1b from them (Section~5). However, this does not mean that it is not prone to weakness.
 
 The first weakness is found in the one aggregation rule for GenRM (baseline strength). In all figures, GenRM chooses the answer using the ``Best-of-N''. The score of each solution is the average of its verdicts, and the winner is the answer of the solution with the highest score. The advantage of SC is the agreement between the solutions, but the Best-of-N ignores that. The verdicts are noisy, thus, a mistake among the many solutions often gets a perfect score which is not representative. The Best-of-N needs many verifications for each solution, so we need to average them. This is expensive and where GenRM looks bad. The standard alternative, weighted voting (sum of the scores of all solutions that reach the same answer), uses both signals. The authors do include this in the code in a function, but it stays turned off in the configs, and the article never mentions it. Thus, the evidence shows Best-of-N GenRM is compute-inefficient despite the claim being about GenRM and verification in general.
 
@@ -84,7 +84,7 @@ We changed and included three things related to the article. The first is that w
 %=====================================================================
 \section{Results}
 %=====================================================================
-\textbf{Reproduction.} With the authors' protocol we recover their headline gains: SC best 55.8\% vs Best-of-N best 58.9\% for Llama (+3.1; paper +3.8) and 66.0\% vs 71.1\% for Qwen (+5.1; paper +5.4).
+With the authors' protocol we recover their headline gains: SC best 55.8\% vs Best-of-N best 58.9\% for Llama (+3.1; paper +3.8) and 66.0\% vs 71.1\% for Qwen (+5.1; paper +5.4).
 
 \begin{table}[h]
 \centering\small
@@ -146,9 +146,9 @@ Phase 2 covers $S\le64$, $V\le8$, so the high budget regime is checked on MATH12
 
 \textbf{A. Code.} \url{https://github.com/GSargsyan/CS-567-Project}. The README lists every command. All numbers in this report come from \texttt{results/*/summary.json}. \texttt{tests/verify\_analyze.py} checks the three selection rules against exact enumeration on small synthetic problems. It also checks our verdict parsing against the authors' functions.
 
-\textbf{B. Who did what.} All four members contributed equally. We read the paper together, split the experiments and the analysis, and each wrote and revised parts of the report.
+\textbf{B. Contribution.} All four members contributed equally. We read the paper together, split the experiments and the analysis, and each wrote and revised parts of the report.
 
-\textbf{C. Use of AI tools.} We used Claude (Anthropic) to help us understand the paper, to write and debug the analysis and generation code, and to operate the Jetstream2 instance. We checked the code, reran the analyses and are responsible for all content.
+\textbf{C. Use of AI .} We used Claude (Anthropic) to help us understand the paper, to write and debug the analysis and generation code, and to operate the Jetstream2 instance. We checked the code, reran the analyses and are responsible for all content.
 
 \textbf{D. Settings.} Solver: Llama-3.1-8B-Instruct, 4-shot MATH prompt, temperature 0.7, top-$p$ 0.95, max 1,024 tokens. Verifier: \texttt{sc-genrm-scaling/llama\_3.1\_8b\_genrm\_ft} in bfloat16, temperature 0.7, top-$p$ 0.95, max 2,048 tokens. vLLM 0.34, seed 0. Analysis: 200 Monte Carlo repetitions per $(S,V)$ and 2,000 bootstrap resamples. Seeds: 0 for the reproduction, 1 for Monte Carlo, 2 for the bootstrap. Phase 2 data checks: 90.6\% of solutions end in the expected answer format. 78.5\% of verifications have a readable verdict, against 92.0\% in the authors' released Llama verifications. Unreadable ones count as missing, as in the authors' code. Per-solution accuracy is 33.6\% (MATH128: 34.2\%).
 
