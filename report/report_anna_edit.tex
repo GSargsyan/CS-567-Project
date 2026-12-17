@@ -28,40 +28,37 @@
 %=====================================================================
 \section{The paper and its central claim}
 %=====================================================================
-We are experimenting with Singhi et al.'s (COLM 2025) \emph{When to Solve, When to Verify} paper \cite{singhi2025}. It's related to the ``Scaling Laws \& LLM Evaluation'' topics from our lectures. The article tries to answer the question ``How to best spend inference compute'', and derives scaling laws for it.
+We are experimenting with Singhi et al.'s (COLM 2025) \emph{When to Solve, When to Verify} paper \cite{singhi2025}. It relates to the ``Scaling Laws \& LLM Evaluation'' topics from our lectures, however, this particular article aims to answer the question: ``How to best spend inference compute'', deriving scaling laws as a result.
 
-To solve a math problem with a fixed budget, two ways of solutions are competing with each other. \textbf{Self-consistency (SC)} \cite{wang2022} chooses $S$ sample solutions, and returns the most common response as the final answer. \textbf{GenRM} \cite{zhang2024}, on the other hand, generates less solutions than SC, and the fine-tuned verifier writes $V$ verification chains of thoughts for each solution, each of them ending with a Yes/No verdict. Compute is calculated using the formula $C(S,V)=S(1+\lambda V)$, with $\lambda=2$.
+To solve a math problem given a fixed budget, there exist two solutions that conflict with one another. Self-consistency (SC) \cite{wang2022} chooses $S$ sample solutions, and returns the most common response as the final answer. GenRM \cite{zhang2024}, on the other hand, generates less solutions than SC, and the fine-tuned verifier writes $V$ verification chains of thoughts for each solution, each of them ending with a Yes or No verdict. Compute is calculated using the formula $C(S,V)=S(1+\lambda V)$, with $\lambda=2$.
 
-\textbf{Central claim.} \emph{What:} For a fixed budget, in practice SC is more compute-efficient than GenRM for most budgets. GenRM first matches SC only after consuming up to 8$\times$ more compute, and needs much more compute to surpass it (Fig.~1b). \emph{Why:} The article claims that, since the verification is more expensive, the compute should be directed into generating more solutions, and so spending on verification should only be considered with bigger compute budget.
+With this fixed budget in mind, in practice, SC is more compute-efficient than GenRM for most budgets. GenRM first matches SC only after consuming up to 8$\times$ more compute, and it in turn requires much more compute to surpass it (Fig.~1b). This article claims that since the verification is more expensive, the compute should be directed into generating more solutions, so spending on verification should only be considered with a bigger compute budget.
 
 %=====================================================================
 \section{The evidence and its weak points}
 %=====================================================================
-\textbf{Load-bearing evidence.} Fig.~1b shows the success rate depending on the compute (SC vs GenRM), with $V\in\{1,\dots,32\}$ verifications per solution (Llama-3.1-8B-Instruct is both the solver and the fine-tuned verifier, on 128 MATH problems). Up until big budgets SC remains over the GenRM's curve. Figs.~4, 5 and 9 repeat this pattern for different models (Qwen-2.5-7B, Llama-3.3-70B, QwQ-32B) and tasks (AIME, GPQA). The comparison is compute-matched and it collects from GenRM the cost of its verification tokens. This is the article's main progress against the previous fixed-number-of-solutions comparisons (Fig.~1a). The generations and the code are publicized, so we recreate Fig.~1b from them (Section~5).
+\textbf{Load-bearing evidence.} Fig.~1b shows the success rate depending on the compute (SC vs GenRM), with $V\in\{1,\dots,32\}$ verifications per solution (Llama-3.1-8B-Instruct is both the solver and the fine-tuned verifier, on 128 MATH problems). Up until the big budgets, SC remains over the GenRM's curve. Figs.~4, 5 and 9 repeat this pattern for different models (Qwen-2.5-7B, Llama-3.3-70B, QwQ-32B) and tasks (AIME, GPQA). The comparison is compute-matched and it collects from GenRM the cost of its verification tokens. This is the article's main progress against the previous fixed-number-of-solutions comparisons (Fig.~1a). The generations and the code are publicized, so we recreate Fig.~1b from them (Section~5). However, this does not mean that it is not prone to weakness.
 
-\textbf{Weak point 1: one aggregation rule for GenRM (baseline strength).} In all figures GenRM chooses the answer using ``Best-of-N''. The score of each solution is the average of its verdicts, and the winner is the answer of the solution with the highest score. The advantage of SC is the agreement between the solutions, but the Best-of-N ignores that. The verdicts are noisy, thus a mistake among the many solutions often gets a perfect score. The Best-of-N needs many verifications for each solution, so to average them. This is the expensive regime, where GenRM looks bad. The standard alternative - weighted voting (sum of the scores of all solutions that reach the same answer), uses both signals. The authors have that in the code in a function, but it's turned off in the configs and the article never mentions it. Thus the evidence shows Best-of-N GenRM is compute-inefficient, however the claim is about GenRM and verification in general.
+The first weakness is found in the one aggregation rule for GenRM (baseline strength). In all figures, GenRM chooses the answer using the ``Best-of-N''. The score of each solution is the average of its verdicts, and the winner is the answer of the solution with the highest score. The advantage of SC is the agreement between the solutions, but the Best-of-N ignores that. The verdicts are noisy, thus, a mistake among the many solutions often gets a perfect score which is not representative. The Best-of-N needs many verifications for each solution, so we need to average them. This is expensive and where GenRM looks bad. The standard alternative, weighted voting (sum of the scores of all solutions that reach the same answer), uses both signals. The authors do include this in the code in a function, but it stays turned off in the configs, and the article never mentions it. Thus, the evidence shows Best-of-N GenRM is compute-inefficient despite the claim being about GenRM and verification in general.
 
-\textbf{Weak point 2: no measure of variability.} The curves are the averages of 128 problems without error bars and confidence interval. GenRM's headline gain over SC (+3.8 points) is small against the noise of a 128-problem benchmark.
+Another weakness is found in that there is no measure of variability. The curves are the averages of 128 problems without error bars and confidence intervals. The GenRM's headline gain over SC (+3.8 points) is small against the noise of a 128-problem benchmark.
 
-\textbf{Weak point 3: one problem set.} All results of MATH use the same randomly chosen 128 problems (following \cite{brown2024}), so it's not verified if the crossover points will hold for other problems.
+And because all results of MATH use the same randomly chosen 128 problems (following \cite{brown2024}), it is not verified if the crossover points will hold for other problems.
 
-\textbf{Checked, not a weakness.} $\lambda=2$ accounting, if anything, is favourable for GenRM. In the published Llama generations, on average, one verification uses 734 tokens against solution's 282 ($\lambda\approx2.6$).
+Ultimately, a value like $\lambda=2$ accounting, if anything, is favourable for GenRM. In the published Llama generations, on average, one verification uses 734 tokens against solution's 282 ($\lambda\approx2.6$).
 
 %=====================================================================
 \section{Alternative hypothesis}
 %=====================================================================
-\textbf{Hypothesis.} In Fig.~1b, the compute penalty of GenRM is mainly because of Best-of-N's aggregation rule, and not the cost of verification. With same solutions and same verdicts, with aggregating weighted voting, GenRM exceeds SC for budgets a few times smaller, and reaches SC's best accuracy, in approximately same compute of SC.
+In Fig.~1b, the compute penalty of GenRM is mainly because of the Best-of-N's aggregation rule, not the cost of verification. With the same solutions and same verdicts as well as aggregating weighted voting, we hypothesize that GenRM will exceed SC for budgets a few times smaller and reach SC's best accuracy in approximately the same compute of SC.
 
-\textbf{Consistency with the paper's results.} All published numbers of GenRM use Best-of-N, so our hypothesis predicts the curves of the article just like they are published. It also explains two patterns.
-\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\topsep}{2pt}
-\item The curves of GenRM, which have more verifications for each solution, are relatively stronger provided big budgets, because more verdicts make the only top score more trustworthy.
-\item GenRM wins SC when number of solutions is fixed/frozen (Fig.~1a), but loses when the compute is fixed, because verification by itself is useful, but the Best-of-N uses it inefficiently.
-\end{itemize}
+Regarding the article, all published numbers of GenRM use Best-of-N, so our hypothesis predicts the curves of the article just like they are published, explaining the two patterns.
+The first pattern is that the curves of GenRM, which have more verifications for each solution, are relatively stronger provided big budgets, because more verdicts make the only top score more trustworthy. And the second is that GenRM wins SC when the number of solutions is fixed or frozen (Fig.~1a), but loses when the compute is fixed because verification by itself is useful, but the Best-of-N uses it inefficiently.
 
 %=====================================================================
 \section{Experimental design}
 %=====================================================================
-\textbf{One change.} We're fixing the solver, the verifier, the prompts, the solutions, the verdict, the grading and the compute formula, only changing the rule which concludes the final answer. For each problem, for each $(S,V)$ and for each of the 200 Monte Carlo repetitions, we draw $S$ verified solutions and $V$ verdicts. Then we apply SC, Best-of-N and weighted voting to each draw (invalid answers get 0; ties are broken at random). Error bars are 95\% bootstrap intervals over problems (2,000 resamples).
+We decided to fix the solver, verifier, prompts, solutions, verdict, grading and the compute formula, only changing the rule which leads to the final answer. For each problem, for each $(S,V)$ and for each of the 200 Monte Carlo repetitions, we draw $S$ verified solutions and $V$ verdicts. Then we apply SC, Best-of-N and weighted voting to each draw (invalid answers get 0; ties are broken at random). Error bars are 95\% bootstrap intervals over problems (2,000 resamples).
 
 \begin{table}[h]
 \centering\small
@@ -80,14 +77,9 @@ Compute to reach SC's best accuracy & $\gg1\times$ for both rules & $\approx1\ti
 
 \textbf{Phase 1 (re-analysis).} The authors' released MATH128 generations: Llama-3.1-8B (16,384 solutions per problem; 256 verified $\times$ 32 verdicts; Yes/No text scores, the paper's Llama setting) and Qwen-2.5-7B (1,024 solutions; 256 $\times$ 32; $p(\text{Yes})$ ``hybrid'' scores, the paper's Qwen setting). Grid: $S\le256$, $V\le32$.
 
-\textbf{Phase 2 (fresh problems).} To address weak point 3, we regenerated Llama setting for 489 problems from MATH-500 \cite{lightman2023}, which are not in MATH128. We did the experiment on the A100 machine via vLLM \cite{kwon2023}. 128 solutions for each problem and 8 verdicts for each of the first 64 - from the published verifier. Prompts and sampling settings (temperature 0.7, top-$p$ 0.95) are the authors'; our prompts match their released ones character for character. Grid: $S\le64$, $V\le8$, set by our compute budget.
+\textbf{Phase 2 (fresh problems).} To address the third weak point, we regenerated Llama setting for 489 problems from MATH-500 \cite{lightman2023}, which are not in MATH128. We did the experiment on the A100 machine via vLLM \cite{kwon2023}. 128 solutions for each problem and 8 verdicts for each of the first 64 - from the published verifier. Prompts and sampling settings (temperature 0.7, top-$p$ 0.95) are the authors'; our prompts match their released ones character for character. Grid: $S\le64$, $V\le8$, set by our compute budget.
 
-\textbf{Changes from the paper.}
-\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\topsep}{2pt}
-\item We recreated their evaluation instead of reusing their scripts, because their pipeline evaluates one method at a time, but we needed to evaluate all three on the same draw. We validate it by first recreating their figures.
-\item To separate the rule in the comparison, we evaluated SC on the same verified pool as the GenRM.
-\item The answers are graded using lm\_eval MATH utilities, which are also used by the authors.
-\end{itemize}
+We changed and included three things related to the article. The first is that we recreated their evaluation instead of reusing their scripts because their pipeline evaluates one method at a time, but we needed to evaluate all three on the same draw. We then validate it by first recreating their figures. Secondly, to separate the rule in the comparison, we evaluated SC on the same verified pool as the GenRM. And lastly, the answers are graded using lm\_eval MATH utilities, which are also used by the authors.
 
 %=====================================================================
 \section{Results}
@@ -125,23 +117,16 @@ Weighted $-$ BoN, $(64,8)$ & +5.1 [2.3, 8.1] & +3.2 [0.5, 6.2] & +6.4 [4.2, 8.8]
 \label{fig:env}
 \end{figure}
 
-\textbf{The results favor our hypothesis on all three predictions} (Table~\ref{tab:pred}). Weighted voting reduced the crossover 6-20 times on the published data and reaches $C\approx96$ on fresh problems, where Best-of-N never exceeds SC. On equal $(S,V)$ the head-to-head gain is positive for all configurations until $(64,8)$. It's the highest in case of many solutions / one verdict, where Best-of-N is the most vulnerable for a random high score. On fresh problems, the gains are almost identical to MATH128. Against SC over all 128 fresh solutions, weighted voting still overtakes SC (at $C\approx192$) and ends higher (61.1\% vs 58.5\%). For 5 Monte Carlo seeds the best accuracies fluctuate by at most 0.13 points (SD), the crossover of weighted voting remains between 48 and 160 for all settings, and the Best-of-N's crossover remains $\ge$1,056 or never happens (Appendix~F).
+Arguably, we can say that the results favor our hypothesis on all three predictions (Table~\ref{tab:pred}). Weighted voting reduced the crossover 6-20 times on the published data and reaches $C\approx96$ on fresh problems, where Best-of-N never exceeds SC. On equal $(S,V)$, the head-to-head gain is positive for all configurations until $(64,8)$. It is the highest in case of many solutions / one verdict, where Best-of-N is the most vulnerable for a random high score. On fresh problems, the gains are almost identical to MATH128. Against SC over all 128 fresh solutions, weighted voting still overtakes SC (at $C\approx192$) and ends higher (61.1\% vs 58.5\%). For 5 Monte Carlo seeds, the best accuracies fluctuate by at most 0.13 points (SD), the crossover of weighted voting remains between 48 and 160 for all settings, and the Best-of-N's crossover remains $\ge$1,056 or never happens (Appendix~F).
 
 %=====================================================================
 \section{Discussion and limitations}
 %=====================================================================
-\textbf{Conclusion.} In the article, the biggest part of the GenRM's compute penalty comes from Best-of-N, not the verification's cost. The article's evaluations are correct on the rule it evaluates, but the overall guide - when to do verification - does not hold after the rule's standard change.
+In the article, the biggest part of the GenRM's compute penalty comes from Best-of-N, not the verification cost. The article's evaluations are correct on the rule it evaluates, but the overall guide (when to perform verification) does not hold after the rule's standard change.
 
-\textbf{Where the paper still holds.} SC exceeds GenRM on all configurations where $C$ is lower than $\approx100$, for all three settings. On Qwen, with probability scores, under the biggest budget ($S=256$, $V=32$) Best-of-N exceeds weighted voting (71.1\% vs 66.7\%, difference $-4.7$ [$-10.9$, 0.0]). The reason is that Qwen verifier is lenient (89\% Yes, vs 56\% for Llama), thus a common wrong answer gathers many average scores. On the same data, with Yes/No text scores, the order flips (63.5\% vs 66.7\%).
+The paper still holds, however, as SC exceeds GenRM on all configurations where $C$ is lower than $\approx100$, for all three settings. On Qwen, with probability scores, under the biggest budget ($S=256$, $V=32$) Best-of-N exceeds weighted voting (71.1\% vs 66.7\%, difference $-4.7$ [$-10.9$, 0.0]). This is because the Qwen verifier is lenient (89\% Yes, vs 56\% for Llama), thus a common wrong answer gathers many average scores. On the same data, with Yes or No text scores, the order flips (63.5\% vs 66.7\%).
 
-\textbf{Still not sure.} Phase 2 covers $S\le64$, $V\le8$, thus the high budget regime is checked on MATH128 only. Generation used one sampling seed, so the run-to-run variation of the main generation is not quantified (bootstrap and Monte Carlo variation are). We test one task (MATH) and 7--8B models.
-
-\textbf{With more time.}
-\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\topsep}{2pt}
-\item Verify once for each different answer. From 64 solutions only 33\% (Llama) and 12\% (Qwen) have different valid answers, so the verification cost could lower by 3-8 times.
-\item Extend Phase 2 to $V=32$ and to AIME/GPQA.
-\item Repeat the generation with several seeds.
-\end{itemize}
+Phase 2 covers $S\le64$, $V\le8$, so the high budget regime is checked on MATH128 only. Generation used one sampling seed, so the run-to-run variation of the main generation is not quantified (bootstrap and Monte Carlo variation are). We test one task (MATH) and 7--8B models.
 
 %=====================================================================
 \begin{thebibliography}{9}\small
